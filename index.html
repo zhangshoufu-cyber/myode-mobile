@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>山河赴远（手机版）：从旅行社报表，看后疫情时代国人的出行选择</title>
+<script src="./echarts.min.js"></script>
+<script src="./china.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{
@@ -324,22 +326,38 @@ html,body{
     bottom:10%;
   }
 }
-.title-inner,.white-inner,.transparent-inner{opacity:1;transform:none}
-.cover{background:#17476a;height:100vh;height:100dvh}
-.carousel-track{touch-action:pan-y}
-.mobile-chart{font-size:13px;line-height:1.6;background:#f5f8fb;border-radius:12px;padding:12px;color:#24465e;overflow:auto}
-.mobile-chart button,.mobile-chart select{font:inherit;padding:8px;margin:4px 0;max-width:100%}
-.mobile-chart details{margin-top:10px}.mobile-chart table{width:100%;border-collapse:collapse;font-size:12px}.mobile-chart td{padding:5px;border-bottom:1px solid #ddd;text-align:right}.mobile-chart td:first-child{text-align:left}
-.mobile-chart svg{width:100%;max-width:350px;display:block;margin:auto}.mobile-chart img{width:100%;max-height:240px;object-fit:contain}
-.mobile-chart .row{display:grid;grid-template-columns:1fr 4em 1fr;align-items:center;gap:4px;padding:5px 0;cursor:pointer}.mobile-chart .left{display:flex;justify-content:flex-end}.mobile-chart i{display:block;height:12px;border-radius:3px}
-@media(max-width:768px){.title-inner h2{font-size:clamp(20px,6vw,30px);line-height:1.5}.title-inner h2+h2{font-size:clamp(18px,5vw,24px)!important}.white-box,.transparent-box{padding:24px 15px 28px}.white-inner p,.transparent-inner p{font-size:15px;line-height:1.9}.transparent-title{min-height:36vh;padding:14vh 12px 8vh}.carousel-item{width:88%;padding:0 5px}.carousel-item img{height:220px}.note,.carousel-note{font-size:12px;line-height:1.7}.chart-title{font-size:15px}}
+
+/* ====== 手机版增强适配 ====== */
+.mobile-tip{display:none;}
+@media (max-width:768px){
+  html,body{font-size:16px;-webkit-text-size-adjust:100%;}
+  .cover-img{object-position:center center;}
+  .start-btn{font-size:15px;padding:11px 28px;bottom:8.5%;min-width:116px;border-radius:999px;}
+  .transparent-title{min-height:40vh;padding:18vh 12px 10vh;}
+  .title-inner h2{font-size:clamp(20px,6vw,30px);line-height:1.55;padding:0 4px;}
+  .title-inner h2 + h2{font-size:clamp(18px,5vw,24px);}
+  .transparent-box,.white-box{padding:24px 14px 28px;}
+  .transparent-inner,.white-inner{max-width:100%;}
+  .transparent-inner p,.white-inner p{font-size:15px;line-height:1.95;letter-spacing:0.2px;margin-bottom:12px;}
+  .note,.carousel-note{font-size:12px;line-height:1.7;}
+  .chart-title{font-size:15px;line-height:1.5;margin-bottom:6px;padding:0 6px;}
+  .map-two-col{gap:16px;}
+  #mapLeft,#mapRight{height:280px;}
+  #mapPhotoChart{height:460px;}
+  #ringChart{height:420px;}
+  #barChart{height:880px;}
+  .carousel-wrap{margin:20px auto 24px;padding:8px 0;}
+  .carousel-item{width:88%;padding:0 5px;}
+  .carousel-item img{height:240px;border-radius:12px;}
+  .tooltip-img{max-width:110px;max-height:92px;}
+}
 
 </style>
 </head>
 <body>
 
 <div class="cover" id="cover">
-  <img class="cover-img" src="./images/mobile_cover.jpg" alt="封面" fetchpriority="high">
+  <img class="cover-img" src="./images/mobile_cover.jpg" alt="手机版封面">
   <button class="start-btn" id="startBtn">Start</button>
 </div>
 
@@ -367,7 +385,6 @@ html,body{
  <section class="white-box" id="introBox" data-bg="bg01" data-switch-next="bg02">
     <div class="white-inner">
       <p class="center-text"><strong>导语</strong></p>
-<p style="font-size:12px;color:#925c16">技术测试稿：地图资源及图表数据核对完成前勿正式发布。</p>
       <p class="center-text"><span style="font-weight:bold;color:#0033cc">临近假期，你要去哪儿玩？</span></p>
       <p class="center-text">有人报个团，往远方山水走一走；</p>
       <p class="center-text">有人订张车票，奔着网上刷屏的小城去，谁也不拦谁。</p>
@@ -557,7 +574,7 @@ html,body{
           图注：地图仅用于示意各省份地域；弹窗展示该省份代表风光实拍图片；旅游统计数据为2024年前三季度旅行社接待人次。<br>
         </div>
       </div>
-
+      
     </div>
   </section>
 
@@ -585,6 +602,7 @@ html,body{
 </div>
 
 <script>
+  const isMobile = window.innerWidth <= 768;
 const cover = document.getElementById('cover');
 const startBtn = document.getElementById('startBtn');
 const introBox = document.getElementById('introBox');
@@ -607,7 +625,6 @@ startBtn.addEventListener('click', () => {
   }
 });
 
-if (typeof IntersectionObserver !== "undefined") {
 const io = new IntersectionObserver((entries) => {
   entries.forEach(e => {
     if (e.isIntersecting) {
@@ -622,7 +639,6 @@ const io = new IntersectionObserver((entries) => {
 });
 
 animItems.forEach(el => io.observe(el));
-}
 
 let bgSwitchTimer = null;
 window.addEventListener('scroll', () => {
@@ -651,7 +667,7 @@ window.addEventListener('scroll', () => {
 });
 
 // 全部图表放到window.onload，等DOM全部渲染完毕再初始化，防止容器找不到报错
-(function(){
+window.onload = function(){
 // 3D倾斜轮播逻辑
 const carousel = document.getElementById('carousel');
 const track = document.getElementById('track');
@@ -695,7 +711,6 @@ function goTo(i){
 }
 // 自动轮播3秒
 function startAuto(){
-  clearInterval(autoTimer);
   autoTimer = setInterval(()=>{
     goTo(currentIndex+1);
   },3000);
@@ -707,13 +722,11 @@ function resetAuto(){
 // 触摸/鼠标拖拽
 track.addEventListener('mousedown',(e)=>{
   isDrag=true;
-  moveX=0;
   startX=e.clientX;
   clearInterval(autoTimer);
 })
 track.addEventListener('touchstart',(e)=>{
   isDrag=true;
-  moveX=0;
   startX=e.touches[0].clientX;
   clearInterval(autoTimer);
 })
@@ -741,34 +754,10 @@ window.addEventListener('touchend',()=>{
   moveX=0;
   startAuto();
 })
-window.addEventListener("resize",updateCarousel);
-window.addEventListener("touchcancel",()=>{isDrag=false;moveX=0;startAuto();});
 updateCarousel();
 startAuto();
   // ========== 图1：双热力地图 ==========
-  function makeChart(dom){return {resize(){},setOption(o){
- const fmt=n=>Number(n).toLocaleString('zh-CN');
- const el=(tag,txt)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e;};
- dom.style.height='auto';dom.classList.add('mobile-chart');dom.textContent='';
- const add=(tag,txt)=>{const e=el(tag,txt);dom.appendChild(e);return e;};
- const info=add('p','点击图形或选择省份查看数值。');
- function table(rows){const d=add('details');d.appendChild(el('summary','查看完整数值'));const t=el('table');rows.forEach(r=>{const tr=t.insertRow();r.forEach(v=>tr.insertCell().textContent=v);});d.appendChild(t);}
- const ss=o.series;
- if(ss[0].type==='pie'){
-  info.textContent='内环：2023全年；外环：2024前三季度。数值和排名待核对。';
-  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 320 320');dom.appendChild(svg);
-  ss.forEach((s,k)=>{let off=0;const r=k?126:85,c=2*Math.PI*r,total=s.data.reduce((a,b)=>a+b.value,0);s.data.forEach((d,i)=>{const len=c*d.value/total,e=document.createElementNS(ns,'circle');const attrs={cx:160,cy:160,r,fill:'none',stroke:colorList[(data2023Ring.concat(data2024Ring).findIndex(x=>x.name===d.name)+15)%15],'stroke-width':30,'stroke-dasharray':Math.max(0,len-1)+' '+(c-Math.max(0,len-1)),'stroke-dashoffset':-off,transform:'rotate(-90 160 160)',tabindex:0};Object.keys(attrs).forEach(a=>e.setAttribute(a,attrs[a]));const show=()=>info.textContent=s.name+' '+d.name+'：'+fmt(d.value)+'人次（原排名 '+d.rank+'）';e.onclick=show;e.onkeydown=x=>{if(x.key==='Enter')show();};svg.appendChild(e);off+=len;});table(s.data.map(d=>[s.name,d.name,fmt(d.value),'第'+d.rank+'名']));});
- }else if(ss[0].type==='bar'){
-  info.textContent='原代码中组织、接待人次逐省相同，待核对原始报表。';const max=Math.max(...raw.map(d=>Math.max(d.org,d.recv)));
-  raw.forEach(d=>{const row=add('div');row.className='row';row.tabIndex=0;const l=el('div'),r=el('div'),a=el('i'),b=el('i');l.className='left';a.style.cssText='width:'+100*d.org/max+'%;background:#a7c7e7';b.style.cssText='width:'+100*d.recv/max+'%;background:#5f8fd1';l.appendChild(a);r.appendChild(b);row.append(l,el('span',d.name),r);const show=()=>info.textContent=d.name+'：组织 '+fmt(d.org)+'；接待 '+fmt(d.recv)+'（待核对）';row.onclick=show;row.onkeydown=e=>{if(e.key==='Enter')show();};});table(raw.map(d=>[d.name,fmt(d.org),fmt(d.recv)]));
- }else{
-  const data=ss[0].data.slice().sort((a,b)=>b.value-a.value);info.textContent=(o.title?o.title.text:'各省份旅游风貌')+'（地图未配置，暂用省份数据展示）';
-  const sel=add('select');data.forEach(d=>{const op=el('option',d.name);op.value=d.name;sel.appendChild(op);});const value=add('p');let img;if(dom.id==='mapPhotoChart'){img=add('img');img.onerror=()=>{img.style.display='none';};}
-  function show(){const d=data.find(x=>x.name===sel.value);value.textContent=d.name+'：'+fmt(d.value)+' 人次';if(img){img.style.display='block';img.src='./images/province/'+photoMapping[d.name];img.alt=d.name+'风光';}}sel.onchange=show;show();table(data.map(d=>[d.name,fmt(d.value)]));
- }
-}};}
-
-const data2023 = [
+  const data2023 = [
       {name:"北京",value:4295005},
       {name:"天津",value:272571},
       {name:"河北",value:1336944},
@@ -841,14 +830,14 @@ const data2023 = [
           title:{
               text:titleText,
               left:"center",
-              textStyle:{color:"#222"}
+              textStyle:{color:"#222", fontSize:isMobile ? 14 : 18}
           },
           tooltip:{
               trigger:"item",
               backgroundColor:"rgba(255,255,255,0.95)",
               borderColor:"#c0392b",
               borderWidth:1,
-              textStyle:{color:"#222"},
+              textStyle:{color:"#222", fontSize: isMobile ? 10 : 12},
               formatter:function(params){
                   return `<div>${params.name}</div>接待人次：${params.value?.toLocaleString() || "无数据"}`;
               }
@@ -856,8 +845,9 @@ const data2023 = [
           visualMap:{
               min:0,
               max:20000000,
-              left:"left",
-              bottom:"5%",
+              left:isMobile ? "center" : "left",
+              bottom:isMobile ? "2%" : "5%",
+              orient:isMobile ? "horizontal" : "vertical",
               text:["高","低"],
               textStyle:{color:"#222"},
               calculable:true,
@@ -894,8 +884,8 @@ const data2023 = [
   }
   const mapLeftDom = document.getElementById('mapLeft');
   const mapRightDom = document.getElementById('mapRight');
-  const chartMapLeft = makeChart(mapLeftDom,null,{renderer:"svg"});
-  const chartMapRight = makeChart(mapRightDom,null,{renderer:"svg"});
+  const chartMapLeft = echarts.init(mapLeftDom,null,{renderer:"svg"});
+  const chartMapRight = echarts.init(mapRightDom,null,{renderer:"svg"});
   chartMapLeft.setOption(getMapOption("2023全年接待人次",data2023));
   chartMapRight.setOption(getMapOption("2024年1-9月接待人次",data2024));
 
@@ -963,7 +953,7 @@ const data2023 = [
       {
         name:"2023全年",
         type:"pie",
-        radius:['30%','50%'],
+        radius:isMobile ? ['24%','42%'] : ['30%','50%'],
         center:['50%','50%'],
         itemStyle:{
           borderRadius:6,
@@ -971,7 +961,7 @@ const data2023 = [
         },
         label:{
           show:true,
-          fontSize:11,
+          fontSize:isMobile ? 9 : 11,
           color:"#222",
           formatter:'{b}'
         },
@@ -980,7 +970,7 @@ const data2023 = [
       {
         name:"2024前三季度",
         type:"pie",
-        radius:['52%','72%'],
+        radius:isMobile ? ['46%','64%'] : ['52%','72%'],
         center:['50%','50%'],
         itemStyle:{
           borderRadius:6,
@@ -988,7 +978,7 @@ const data2023 = [
         },
         label:{
           show:true,
-          fontSize:11,
+          fontSize:isMobile ? 9 : 11,
           color:"#222",
           formatter:'{b}'
         },
@@ -997,7 +987,7 @@ const data2023 = [
     ]
   }
   const ringDom = document.getElementById('ringChart');
-  const chartRing = makeChart(ringDom,null,{renderer:"svg"});
+  const chartRing = echarts.init(ringDom,null,{renderer:"svg"});
   chartRing.setOption(ringOption);
 
   // ========== 图3：双向发散条形图【完整修复】 ==========
@@ -1055,15 +1045,15 @@ const data2023 = [
     },
     legend: {
       data: ["组织人次", "接待人次"],
-      top: 6,
-      textStyle: { color: "#1f2a44", fontSize: 12 },
+      top: isMobile ? 0 : 6,
+      textStyle: { color: "#1f2a44", fontSize: isMobile ? 10 : 12 },
       itemWidth: 14,
       itemHeight: 10
     },
     grid: {
-      left: "12%",
-      right: "12%",
-      top: "12%",
+      left: isMobile ? "7%" : "12%",
+      right: isMobile ? "7%" : "12%",
+      top: isMobile ? "10%" : "12%",
       bottom: "4%",
       containLabel: true
     },
@@ -1092,7 +1082,7 @@ const data2023 = [
     yAxis: {
       type: "category",
       data: names,
-      axisLabel: { color: "#1f2a44", fontSize: 11 },
+      axisLabel: { color: "#1f2a44", fontSize: isMobile ? 9 : 11 },
       axisLine: { show: false },
       axisTick: { show: false }
     },
@@ -1120,7 +1110,7 @@ const data2023 = [
     ]
   };
   const barDom = document.getElementById('barChart');
-  const chartBar = makeChart(barDom,null,{renderer:"svg"});
+  const chartBar = echarts.init(barDom,null,{renderer:"svg"});
   chartBar.setOption(barOption);
 
 
@@ -1161,7 +1151,7 @@ const data2023 = [
   };
 
   const mapPhotoDom = document.getElementById('mapPhotoChart');
-  const chartPhotoMap = makeChart(mapPhotoDom,null,{renderer:"svg"});
+  const chartPhotoMap = echarts.init(mapPhotoDom,null,{renderer:"svg"});
 
   const photoMapOption = {
     backgroundColor:"transparent",
@@ -1186,10 +1176,11 @@ const data2023 = [
     visualMap:{
       min:0,
       max:20000000,
-      left:"left",
-      bottom:"5%",
+      left:isMobile ? "center" : "left",
+      bottom:isMobile ? "2%" : "5%",
+      orient:isMobile ? "horizontal" : "vertical",
       text:["高","低"],
-      textStyle:{color:"#222"},
+      textStyle:{color:"#222", fontSize:isMobile ? 10 : 12},
       calculable:true,
       inRange:{
         color:["#e6f7ee","#b9e8d1","#7ed2b4","#34b79a","#117a65"]
@@ -1198,11 +1189,11 @@ const data2023 = [
     geo:{
       map:"china",
       roam:true,
-      zoom:1.05,
+      zoom:isMobile ? 0.95 : 1.05,
       label:{
         show:true,
         color:"#2f4f44",
-        fontSize:10
+        fontSize:isMobile ? 8 : 10
       },
       itemStyle:{
         areaColor:"#f4fbf7",
@@ -1232,7 +1223,7 @@ const data2023 = [
     chartBar.resize();
     chartPhotoMap.resize();
   })
-})();
+}
 </script>
 </body>
 </html>

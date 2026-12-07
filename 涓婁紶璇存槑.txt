@@ -1,0 +1,13 @@
+山河赴远手机版修正版
+
+本包结构：
+- index.html：修正版手机版页面
+- images/：原项目图片，包含 mobile_cover.jpg 和 province/ 省份图片
+
+修正内容：
+1. 恢复原项目的 ECharts 图表初始化代码和中国地图资源引用，不再使用“地图未配置”的占位显示。
+2. 保留手机封面 mobile_cover.jpg。
+3. Start 之后的第一张背景恢复为原项目 images/bg_01.jpg，其余图片路径不变。
+4. 保留手机版排版适配。
+
+如果 GitHub 仓库已经有完整 images/ 文件夹，只需用本包中的 index.html 替换仓库根目录的 index.html；不要删除或改名 images/ 文件夹。
